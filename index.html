@@ -28,9 +28,14 @@
       <div class="mdc-toolbar__row">
         <section class="mdc-toolbar__section mdc-toolbar__section--align-start">
           <span class="mdc-toolbar__title">Text to Speech</span>
-        </section>
         <section class="mdc-toolbar__section mdc-toolbar__section--align-end" role="toolbar">
-        <a href="#" id="clearCache" class="material-icons mdc-toolbar__icon" aria-label="Clear cache" alt="Clear Cache"><i class="material-icons">refresh</i></a>        </section>
+  <button id="clearCache"
+          class="material-icons mdc-toolbar__icon"
+          aria-label="Clear cache"
+          title="Clear cache">
+    refresh
+  </button>
+</section>
       </div>
     </header>
     
@@ -57,7 +62,7 @@
     </button> <br>
      <button type="button" class="standard mdc-button mdc-button--raised">
       Put that cookie down.
-    </button>
+    </button> 
     
     
     
@@ -83,19 +88,27 @@
 
     <script>
         // register the service worker for offline use
-        if('serviceWorker' in navigator) {
-          navigator.serviceWorker
-                   .register('./sw.js')
-                   .then(function() { console.log("Service Worker Registered"); });
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log('Service Worker registered'))
+            .catch(err => console.warn('SW registration failed', err));
         }
         
         
         // reusable function to use the speech API
         
-         function sayIt (setOfWords) {
-           var msg = new SpeechSynthesisUtterance(setOfWords);
-           window.speechSynthesis.speak(msg);
-         }
+           const supportsTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+          function sayIt(text) {
+            if (!supportsTTS) { notify('Text-to-Speech not supported in this browser.'); return; }
+            window.speechSynthesis.cancel();                 // clear any previous speech
+            const msg = new SpeechSynthesisUtterance(text || '');
+            if (!msg.text.trim()) { notify('Nothing to speak.'); return; }
+            msg.onstart = () => notify('Speaking…');
+            msg.onend   = () => notify('Done.');
+            msg.onerror = (e) => notify('Speech error' + (e?.error ? `: ${e.error}` : ''));
+            window.speechSynthesis.speak(msg);
+          }
         
         
             
